@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy | Horus</title>
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="privacy">
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="./" class="brand">
+        <img src="assets/icon.png" alt="Horus logo" />
+        <span>Horus</span>
+      </a>
+      <div class="nav-links" aria-hidden="true"></div>
+      <div class="nav-controls">
+        <div class="lang-switch" role="group" data-i18n-aria="langSwitchAria" aria-label="Language switcher">
+          <button type="button" data-site-lang="en" data-active="true" class="lang-btn">EN</button>
+          <button type="button" data-site-lang="pt-BR" data-active="false" class="lang-btn">PT</button>
+          <button type="button" data-site-lang="es" data-active="false" class="lang-btn">ES</button>
+          <button type="button" data-site-lang="fr" data-active="false" class="lang-btn">FR</button>
+        </div>
+        <a href="./" class="btn btn-secondary nav-cta" data-i18n="navBackHome">Back to Home</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container privacy-wrap">
+    <div class="privacy-layout">
+      <div class="privacy-header">
+        <h1 class="section-title reveal" data-i18n="privacyTitle">Privacy Policy</h1>
+        <p class="hero-meta reveal" data-delay="1" data-i18n="privacyEffective">Effective date: December 7, 2026</p>
+      </div>
+
+      <article class="privacy-card reveal" data-delay="2">
+        <h2 data-i18n="privacyHeading1">Everything stays on your PC</h2>
+        <p data-i18n="privacyP1">Horus does not collect, sell, send, or analyze personal data, usage metrics, crash reports, or device identifiers.</p>
+        <p data-i18n="privacyP2">All alarms, saved timers, focus goals, task lists, selected cities, and preferences live in your local Windows user data folder on this PC. Diagnostic logs are also written only to your local machine.</p>
+
+        <h2 data-i18n="privacyHeading2">Manual update checks</h2>
+        <p data-i18n="privacyP3">Horus does not make background network requests on startup. When you click Check for updates in Settings, it sends a single read-only request to GitHub Releases solely to compare version numbers, with no personal data attached.</p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-wordmark" aria-hidden="true">Horus</div>
+      <div class="footer-bar">
+        <span data-i18n="footerCredit">GNU GPL-3.0 · Map data: Natural Earth (Public Domain)</span>
+        <div class="footer-links">
+          <a href="https://github.com/voidwalker-0x/horus" target="_blank" rel="noopener" data-i18n="footerSource">Source</a>
+          <a href="https://github.com/voidwalker-0x/horus/releases" target="_blank" rel="noopener" data-i18n="footerReleases">Releases</a>
+          <a href="https://github.com/voidwalker-0x/horus/issues" target="_blank" rel="noopener" data-i18n="footerIssues">Issues</a>
+          <a href="./" data-i18n="navBackHome">Back to Home</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="site-i18n.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>

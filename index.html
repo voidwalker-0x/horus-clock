@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horus | Desktop Clock &amp; Focus Timer for Windows 11</title>
+  <meta name="description" content="Horus is a free, open-source Windows 11 clock written in Rust with Focus Sessions, alarms that ring when closed, a 1/100s stopwatch, and a solar World Clock." />
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="home">
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="./" class="brand">
+        <img src="assets/icon.png" alt="Horus logo" />
+        <span>Horus</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#world" data-i18n="navWorld">World Clock</a>
+        <a href="#features" data-i18n="navFeatures">Features</a>
+        <a href="#install" data-i18n="navInstall">Install</a>
+        <a href="#faq" data-i18n="navFaq">FAQ</a>
+        <a href="https://github.com/voidwalker-0x/horus" target="_blank" rel="noopener" data-i18n="navGitHub">GitHub</a>
+      </nav>
+
+      <div class="nav-controls">
+        <div class="lang-switch" role="group" data-i18n-aria="langSwitchAria" aria-label="Language switcher">
+          <button type="button" data-site-lang="en" data-active="true" class="lang-btn">EN</button>
+          <button type="button" data-site-lang="pt-BR" data-active="false" class="lang-btn">PT</button>
+          <button type="button" data-site-lang="es" data-active="false" class="lang-btn">ES</button>
+          <button type="button" data-site-lang="fr" data-active="false" class="lang-btn">FR</button>
+        </div>
+        <a href="https://github.com/voidwalker-0x/horus/releases/latest" class="btn btn-primary nav-cta" data-i18n="navCta">Get Horus</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero + One-Motif Solar Disc -->
+    <section class="hero-band">
+      <div class="hero-motif-circle" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1 class="hero-enter" data-i18n="heroTitle">A quiet clock for Windows 11</h1>
+          <p class="hero-sub hero-enter" data-delay="1" data-i18n="heroSub">
+            Focus sessions, a 60fps timer, alarms that ring even when closed, and a live solar World Clock in one native Rust app.
+          </p>
+          <div class="hero-actions hero-enter" data-delay="2">
+            <a href="https://github.com/voidwalker-0x/horus/releases/latest" class="btn btn-primary" data-i18n="heroBtnPrimary">Download for Windows 11</a>
+            <a href="https://github.com/voidwalker-0x/horus" target="_blank" rel="noopener" class="btn btn-secondary" data-i18n="heroBtnSecondary">Source on GitHub</a>
+          </div>
+          <p class="hero-meta hero-enter" data-delay="3" data-i18n="heroMeta">
+            Windows 11 (x64) · 10.6 MB installer · English, Português (Brasil), Español, Français · GNU GPL-3.0
+          </p>
+        </div>
+
+        <!-- Authentic Horus Desktop App Timer Fragment -->
+        <div id="hero-timer-card" class="horus-ui-card hero-enter" data-delay="1" data-ui="horus-timer">
+          <div class="ui-status-row">
+            <span class="ui-status-left">
+              <span class="ui-dot" aria-hidden="true"></span>
+              <span id="hero-status">COUNTING DOWN</span>
+            </span>
+            <button type="button" id="hero-float-toggle" class="ui-small-btn" data-i18n="timerFloat">Float</button>
+          </div>
+
+          <div class="ui-dial-box">
+            <svg viewBox="0 0 260 260" aria-hidden="true">
+              <g id="hero-ticks"></g>
+              <circle cx="130" cy="130" r="96" fill="none" stroke="var(--ui-track)" stroke-width="8" />
+              <circle id="hero-arc" cx="130" cy="130" r="96" fill="none" stroke="#EA580C" stroke-width="8" stroke-linecap="round" transform="rotate(-90 130 130)" stroke-dasharray="603.19" stroke-dashoffset="570" />
+              <g id="hero-tip" transform="rotate(18 130 130)">
+                <circle cx="130" cy="34" r="5.5" fill="#FB923C" />
+              </g>
+            </svg>
+            <div class="ui-dial-center">
+              <div id="hero-display" class="ui-dial-digits font-clock">04:45</div>
+              <div id="hero-caption" class="ui-dial-caption">5 min timer</div>
+            </div>
+          </div>
+
+          <div class="ui-presets-row">
+            <button type="button" data-hero-preset="60" class="ui-pill-btn">1m</button>
+            <button type="button" data-hero-preset="180" class="ui-pill-btn">3m</button>
+            <button type="button" data-hero-preset="300" data-active="true" class="ui-pill-btn">5m</button>
+            <button type="button" data-hero-preset="600" class="ui-pill-btn">10m</button>
+            <button type="button" data-hero-preset="1500" class="ui-pill-btn">25m</button>
+            <button type="button" data-hero-preset="3600" class="ui-pill-btn">60m</button>
+          </div>
+
+          <div class="ui-controls-row">
+            <button type="button" id="hero-toggle" class="ui-cta-btn">Pause</button>
+            <button type="button" id="hero-reset" class="ui-icon-square-btn" data-i18n-aria="timerResetAria" aria-label="Reset timer">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Showcase: Live Solar World Clock -->
+    <section id="world" class="section-band alt">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title reveal" data-i18n="worldSectionTitle">Compare time zones across day and night</h2>
+          <p class="section-sub reveal" data-delay="1" data-i18n="worldSectionSub">
+            Move the slider to check meeting hours ahead or behind your local city on a real-time day and night map.
+          </p>
+        </div>
+
+        <div class="horus-ui-card reveal" data-delay="1" data-ui="horus-world">
+          <div class="ui-world-topbar">
+            <div>
+              <div class="ui-world-heading" data-i18n="worldTitle">World Clock</div>
+              <div class="ui-world-subheading" data-i18n="worldSubtitle">Time zones and live solar day/night cycle</div>
+            </div>
+            <div class="ui-world-slider-pill">
+              <label for="site-world-slider" class="ui-world-compare-label" data-i18n="worldCompare">Compare:</label>
+              <input id="site-world-slider" type="range" min="-12" max="12" value="0" />
+              <span id="site-world-offset" class="font-clock ui-world-offset">+0h</span>
+            </div>
+          </div>
+
+          <div class="ui-world-canvas-wrap shutter-target reveal">
+            <canvas id="site-world-canvas" aria-label="Solar World Clock map"></canvas>
+          </div>
+
+          <div id="site-world-rows" class="ui-world-rows"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features: Editorial Split Layout with Authentic App Fragments -->
+    <section id="features" class="section-band">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title reveal" data-i18n="featuresTitle">Five tools in one small window</h2>
+          <p class="section-sub reveal" data-delay="1" data-i18n="featuresSub">
+            Alarms, focus timer, countdowns, stopwatch, and world clock launch fast and stay local on your PC.
+          </p>
+        </div>
+
+        <!-- Split 1: Native Closed-App Alarms + Offline Sounds -->
+        <div class="feature-split">
+          <div class="feature-copy">
+            <h3 class="reveal" data-i18n="featAlarmsTitle">Alarms that ring when the app is closed</h3>
+            <p class="reveal" data-delay="1" data-i18n="featAlarmsBody">
+              Active alarms schedule native Windows triggers with WakeToRun. Pick a centered alert window or a Windows notification, choose from 10 built-in chimes, or drop .mp3 and .wav files into the app sounds folder from Settings or the alarm window.
+            </p>
+            <ul class="motif-list reveal" data-delay="2">
+              <li data-i18n="featAlarmsList1">Set weekly repeat days and custom snooze durations for each alarm.</li>
+              <li data-i18n="featAlarmsList2">Switch alarm sounds on the fly while previewing inside the dialog.</li>
+              <li data-i18n="featAlarmsList3">All audio decodes locally with zero internet connection.</li>
+            </ul>
+          </div>
+
+          <div class="horus-ui-card reveal" data-delay="1" data-ui="horus-alarms">
+            <div class="horus-ui-subcard ui-alarm-row">
+              <div class="ui-alarm-main">
+                <div class="font-clock ui-alarm-time">06:30</div>
+                <div class="ui-alarm-name" data-i18n="alarmMockLabel1">Wake up</div>
+                <div class="ui-alarm-meta" data-i18n="alarmMockNext1">Rings in 7h 12m · Solar Chimes</div>
+              </div>
+              <div class="ui-alarm-side">
+                <div class="ui-switch" aria-hidden="true"><span class="ui-switch-thumb"></span></div>
+                <span class="ui-alarm-snooze" data-i18n="alarmMockSnooze1">Snooze 10m</span>
+              </div>
+            </div>
+
+            <div class="horus-ui-subcard ui-alarm-row">
+              <div class="ui-alarm-main">
+                <div class="font-clock ui-alarm-time">09:00</div>
+                <div class="ui-alarm-name" data-i18n="alarmMockLabel2">Daily standup</div>
+                <div class="ui-alarm-meta" data-i18n="alarmMockNext2">Rings in 9h 42m · Warm Chords</div>
+              </div>
+              <div class="ui-alarm-side">
+                <div class="ui-switch" aria-hidden="true"><span class="ui-switch-thumb"></span></div>
+                <span class="ui-alarm-snooze" data-i18n="alarmMockSnooze2">Snooze 5m</span>
+              </div>
+            </div>
+
+            <div class="horus-ui-subcard ui-alarm-custom-row">
+              <span data-i18n="alarmMockCustom">Custom offline chime</span>
+              <span class="ui-alarm-badge" data-i18n="alarmMockBadge">Offline folder ready</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Split 2: Focus Sessions & Ambient Soundscapes -->
+        <div class="feature-split reverse">
+          <div class="feature-copy">
+            <h3 class="reveal" data-i18n="featFocusTitle">Focus sessions with ambient sound</h3>
+            <p class="reveal" data-delay="1" data-i18n="featFocusBody">
+              Run 15 to 60 minute blocks, adjust your daily focus goal in 15-minute steps, keep a task list beside the dial, and loop Rain, Brown noise, or Fireplace audio.
+            </p>
+            <ul class="motif-list reveal" data-delay="2">
+              <li data-i18n="featFocusList1">Built-in stereo Rain, Brown noise, and Fireplace loops fade smoothly.</li>
+              <li data-i18n="featFocusList2">Completed minutes count up live during focus and reset at midnight.</li>
+              <li data-i18n="featFocusList3">Switch to the Always-on-Top floating timer to keep a compact dial beside your work.</li>
+            </ul>
+          </div>
+
+          <div class="horus-ui-card reveal" data-delay="1" data-ui="horus-focus">
+            <div class="ui-status-row">
+              <span class="ui-status-left">
+                <span class="ui-dot" aria-hidden="true"></span>
+                <span data-i18n="focusMockStatus">READY TO FOCUS</span>
+              </span>
+              <span class="font-clock ui-focus-clock">60:00</span>
+            </div>
+
+            <div class="horus-ui-subcard">
+              <div class="ui-focus-top-row">
+                <span class="ui-focus-label" data-i18n="focusMockGoalTitle">Daily focus goal</span>
+                <span id="site-goal-text" class="font-clock ui-goal-value">45 / 120 min</span>
+              </div>
+              <div class="ui-progress-track">
+                <div id="site-goal-bar" class="ui-progress-fill" style="width: 38%;"></div>
+              </div>
+              <div class="ui-goal-footer">
+                <span class="ui-goal-desc" data-i18n="focusMockGoalDesc">Updates minute by minute as you focus.</span>
+                <div class="ui-goal-btns">
+                  <button type="button" id="site-goal-dec" class="ui-small-btn font-clock">-15m</button>
+                  <button type="button" id="site-goal-inc" class="ui-small-btn font-clock">+15m</button>
+                  <button type="button" id="site-goal-reset" class="ui-small-btn" data-i18n="focusMockReset">Reset today</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="horus-ui-subcard">
+              <div class="ui-focus-top-row">
+                <span class="ui-focus-label" data-i18n="focusMockAmbientTitle">Ambient sound</span>
+                <span id="site-ambient-status" class="ui-ambient-status" data-i18n="focusMockOff">Off</span>
+              </div>
+              <div class="ui-ambient-grid">
+                <button type="button" data-site-ambient="rain" data-active="false" class="ui-ambient-btn" data-i18n="ambientRain">Rain</button>
+                <button type="button" data-site-ambient="brown" data-active="false" class="ui-ambient-btn" data-i18n="ambientBrown">Brown noise</button>
+                <button type="button" data-site-ambient="fireplace" data-active="false" class="ui-ambient-btn" data-i18n="ambientFireplace">Fireplace</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two-Column Capabilities Summary -->
+        <div class="specs-pair">
+          <div class="spec-block reveal">
+            <h3 data-i18n="spec1Title">Four built-in languages</h3>
+            <p data-i18n="spec1Body">
+              English, Português (Brasil), Español, and Français. Horus opens in the language you pick in the installer and lets you switch anytime in Settings.
+            </p>
+          </div>
+          <div class="spec-block reveal" data-delay="1">
+            <h3 data-i18n="spec2Title">Pure Rust and local storage</h3>
+            <p data-i18n="spec2Body">
+              Compiles to a native Windows binary inside a 10.6 MB installer. Alarms, timers, and preferences stay in your Windows user data folder with zero background tracking.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Install Section -->
+    <section id="install" class="section-band alt">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title reveal" data-i18n="installTitle">Install in under a minute</h2>
+          <p class="section-sub reveal" data-delay="1" data-i18n="installSub">
+            Download the latest release directly from GitHub with verifiable SHA-256 checksums.
+          </p>
+        </div>
+
+        <div class="install-actions reveal">
+          <a href="https://github.com/voidwalker-0x/horus/releases/latest" class="btn btn-primary" data-i18n="installBtnPrimary">Download Installer (.exe)</a>
+          <a href="https://github.com/voidwalker-0x/horus/releases" target="_blank" rel="noopener" class="btn btn-secondary" data-i18n="installBtnSecondary">All GitHub Releases</a>
+        </div>
+
+        <ol class="install-steps">
+          <li class="reveal">
+            <h3 data-i18n="installStep1Title">Download the installer</h3>
+            <p data-i18n="installStep1Body">Get HorusSetup-1.0.0.exe from the latest GitHub Release. It installs for your user account without administrator rights.</p>
+          </li>
+          <li class="reveal" data-delay="1">
+            <h3 data-i18n="installStep2Title">Pass SmartScreen on first launch</h3>
+            <p data-i18n="installStep2Body">Open-source builds do not carry a paid EV certificate, so click More info, then Run anyway if Windows SmartScreen asks.</p>
+          </li>
+          <li class="reveal" data-delay="2">
+            <h3 data-i18n="installStep3Title">Pick a language and start using it</h3>
+            <p data-i18n="installStep3Body">Horus opens in your installer language, arms active alarms in Windows Task Scheduler, and keeps running from the system tray.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section-band">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title reveal" data-i18n="faqTitle">Common questions</h2>
+          <p class="section-sub reveal" data-delay="1" data-i18n="faqSub">
+            Answers about closed-app alarms, custom sound files, privacy, and licenses.
+          </p>
+        </div>
+
+        <div class="faq-list">
+          <article class="faq-item reveal">
+            <h3 data-i18n="faq1Q">Do alarms really ring if Horus is closed?</h3>
+            <p data-i18n="faq1A">Yes. Active alarms register lightweight triggers in Windows Task Scheduler so Windows wakes and opens the alert window on schedule.</p>
+          </article>
+          <article class="faq-item reveal" data-delay="1">
+            <h3 data-i18n="faq2Q">How do I add my own offline alarm sounds?</h3>
+            <p data-i18n="faq2A">Use the folder button in Settings or the alarm dialog to open the app sounds folder, then place any .mp3 or .wav file inside. It shows up in the sound picker automatically.</p>
+          </article>
+          <article class="faq-item reveal">
+            <h3 data-i18n="faq3Q">Does Horus collect data or check the network automatically?</h3>
+            <p data-i18n="faq3A">No. Timers, alarms, tasks, and cities stay on your PC. Horus stays completely offline unless you click Check for updates in Settings yourself.</p>
+          </article>
+          <article class="faq-item reveal" data-delay="1">
+            <h3 data-i18n="faq4Q">What licenses cover Horus and its maps?</h3>
+            <p data-i18n="faq4A">Horus is free software under GNU GPL-3.0. Its world map vector data comes from Natural Earth 1:50m (Public Domain), and bundled ambient audio carries CC0 1.0 or CC BY 4.0 notices.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-wordmark reveal" aria-hidden="true">Horus</div>
+      <div class="footer-bar">
+        <span data-i18n="footerCredit">GNU GPL-3.0 · Map data: Natural Earth (Public Domain)</span>
+        <div class="footer-links">
+          <a href="https://github.com/voidwalker-0x/horus" target="_blank" rel="noopener" data-i18n="footerSource">Source</a>
+          <a href="https://github.com/voidwalker-0x/horus/releases" target="_blank" rel="noopener" data-i18n="footerReleases">Releases</a>
+          <a href="https://github.com/voidwalker-0x/horus/issues" target="_blank" rel="noopener" data-i18n="footerIssues">Issues</a>
+          <a href="privacy.html" data-i18n="footerPrivacy">Privacy</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="site-i18n.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>
