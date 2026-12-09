@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="Horus — Minimalist Clock & Focus App for Windows 11" width="100%" />
+  <img src="docs/banner.svg" alt="Horus: Desktop Clock and Focus Timer for Windows 11" width="100%" />
 </p>
 
-<h3 align="center">Time, stripped down to calm focus.</h3>
+<h3 align="center">A quiet desktop clock for Windows 11.</h3>
 
 <p align="center">
-  Horus is a fast, pure-Rust desktop clock for Windows 11 with a glowing circular dial, Focus Sessions, native closed-app alarms, stopwatch, and a live solar World Clock. No ads. No account. 100% offline.
+  Horus is a free, open-source Rust desktop clock for Windows 11 with Focus Sessions, alarms that ring even when closed, a 1/100s stopwatch, and a live solar World Clock. It requires no account and works offline by default.
 </p>
 
 <p align="center">
@@ -30,32 +30,26 @@
   <a href="docs/languages.md">Languages</a>
 </p>
 
----
-
 ## Features
 
 | Feature | What it does |
 | --- | --- |
-| **Circular 60fps Timer** | Luminous amber dial with 1m / 3m / 5m / 10m / 25m / 60m presets, custom saved timers, and an Always-on-Top **Compact Mini Mode** |
-| **Closed-App Windows Alarms** | Registers native tasks in **Windows Task Scheduler** (`\Horus\Alarm_<id>`) with `WakeToRun`, so alarms ring even when Horus is completely closed |
-| **Popup or Centered Ring Window** | Choose between a centered Always-on-Top ringing card or a quiet Windows Toast notification with **Snooze** / **Dismiss** buttons |
-| **Focus Sessions & Ambient Sound** | Pomodoro-style countdown, daily focus goal bar, persistent task list, and studio-smooth stereo **Rain**, **Brown Noise**, and **Fireplace** soundscapes |
-| **Precision Stopwatch** | Centisecond (`1/100s`) dial capped cleanly at `99:59:59.99` with adaptive scaling and lap delta tracking |
-| **Solar World Clock** | Borderless **Natural Earth** world map with a smooth real-time solar day/night terminator, teardrop city pins, and timezone comparison slider |
-| **10 Original Chimes + Custom Drop-In** | Ships with 10 distinct polyphonic pure-Rust chimes and lets you drop in your own `.wav` / `.mp3` files under `sounds/` |
-| **4 Built-in Languages** | **English** (default), **Português (Brasil)**, **Español**, and **Français**, switchable live in Settings |
-
----
+| **Circular 60fps Timer** | Circular dial with 1m, 3m, 5m, 10m, 25m, and 60m presets, saved custom timers, and an Always-on-Top **Compact Mini Mode** |
+| **Closed-App Windows Alarms** | Registers native tasks in **Windows Task Scheduler** (`\Horus\Alarm_<id>`) with `WakeToRun`, so alarms ring even when Horus is closed |
+| **Popup or Centered Ring Window** | Choose between a centered Always-on-Top alert window or a Windows Toast notification with **Snooze** and **Dismiss** buttons |
+| **Focus Sessions & Ambient Sound** | 15 to 60 minute focus countdowns, live minute-by-minute daily goal tracking, persistent task list, and stereo **Rain**, **Brown Noise**, and **Fireplace** loops |
+| **Precision Stopwatch** | Centisecond (`1/100s`) dial capped at `99:59:59.99` with adaptive digit sizing and lap delta tracking |
+| **Solar World Clock** | **Natural Earth** world map with a real-time solar day/night terminator, city pins, and a timezone comparison slider |
+| **10 Original Chimes + Custom Audio** | Ships with 10 polyphonic pure-Rust chimes and lets you drop your own `.wav` or `.mp3` files through the folder button in Settings or the alarm dialog |
+| **4 Built-in Languages** | **English** (default), **Português (Brasil)**, **Español**, and **Français**, matching the installer language and switchable in Settings |
 
 ## Download & Install
 
-1. Download **`HorusSetup-1.0.0.exe`** (or portable `horus.exe`) from [**Latest Release**](https://github.com/voidwalker-0x/horus/releases/latest).
+1. Download `HorusSetup-1.0.0.exe` (or the portable `horus.exe`) from [**Latest Release**](https://github.com/voidwalker-0x/horus/releases/latest).
 2. Run the installer and pick your preferred language (**English**, **Português (Brasil)**, **Español**, or **Français**).
 3. Launch **Horus** from the Start Menu or Desktop shortcut.
 
-> **Windows SmartScreen note:** Because Horus is an independent open-source project without an expensive paid EV code-signing certificate, Windows SmartScreen may show *"Windows protected your PC"* on the first launch. Click **More info → Run anyway** (or verify the published `SHA256SUMS.txt` checksum in each GitHub Release).
-
----
+> **Windows SmartScreen note:** Because Horus is an independent open-source project without a commercial EV code-signing certificate, Windows SmartScreen may show *"Windows protected your PC"* on first launch. Click **More info, then Run anyway** (or verify the published `SHA256SUMS.txt` checksum in each GitHub Release).
 
 ## Build It Yourself
 
@@ -64,39 +58,29 @@ cargo test             # run unit tests
 cargo build --release  # build target\release\horus.exe
 ```
 
-Requires **Windows 11 (or Windows 10 with WebView2)**, **Rust 1.82+**, and **Visual Studio Build Tools 2022**. Full build & Inno Setup installer instructions are in [docs/building.md](docs/building.md).
+Requires **Windows 11 (or Windows 10 with WebView2)**, **Rust 1.82+**, and **Visual Studio Build Tools 2022**. Full build and Inno Setup installer instructions are in [docs/building.md](docs/building.md).
 
----
+## Custom Sounds
 
-## Custom Sounds (Suno / Studio Overrides)
-
-Want custom alarm melodies or ambient loops? Drop `.wav` or `.mp3` files into `%APPDATA%\Horus\sounds\alarms\` or `%APPDATA%\Horus\sounds\ambient\` (or next to `horus.exe`). See [assets/sounds/README.md](assets/sounds/README.md) for the exact filenames.
-
----
+You can replace built-in chimes or add custom `.wav` and `.mp3` files by clicking the sounds folder shortcut in **Settings** or the **Add/Edit Alarm** dialog (stored under `%APPDATA%\Horus\sounds\`, or next to `horus.exe` for portable installs). See [assets/sounds/README.md](assets/sounds/README.md) for the exact override filenames.
 
 ## Privacy
 
-**Zero telemetry. Zero accounts. Zero network calls.** Horus stores your alarms, timers, tasks, and preferences strictly locally in `%APPDATA%\Horus\state.json`. Read the full [Privacy Policy](https://voidwalker-0x.github.io/horus/privacy.html).
-
----
+Horus does not collect telemetry, require an account, or make network calls in the background. Alarms, timers, tasks, and preferences stay locally on your PC, and update checks run only when you click **Check for updates** in Settings. Read the full [Privacy Policy](https://voidwalker-0x.github.io/horus/privacy.html).
 
 ## Contributing
 
-- **Report a bug** — open an [Issue](https://github.com/voidwalker-0x/horus/issues) with your Windows version and steps to reproduce.
-- **Write code** — fork, create a branch, run `cargo test`, and submit a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Translate** — Horus ships in 4 languages; add yours via [docs/languages.md](docs/languages.md).
-
----
+- **Report a bug:** open an [Issue](https://github.com/voidwalker-0x/horus/issues) with your Windows version and steps to reproduce.
+- **Write code:** fork the repository, create a branch, run `cargo test`, and submit a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Translate:** Horus ships in 4 languages; add yours via [docs/languages.md](docs/languages.md).
 
 ## Disclaimer & Legal Notice
 
 Horus is an independent open-source project maintained by the community. It is **not** a Microsoft product, and it is **not** affiliated with, endorsed by, or derived from Microsoft Corporation or the built-in Microsoft Windows Clock source code or assets.
 
-- All code, UI, icons, synthesized chimes, and ambient audio in this repository were written cleanly from scratch.
+- All code, UI, icons, synthesized chimes, and ambient audio in this repository were written from scratch.
 - The World Clock silhouette uses **Public Domain** cartographic vectors from [Natural Earth](https://www.naturalearthdata.com/).
 - Horus is free software: anyone may inspect, modify, and redistribute it under the terms of **GNU GPL-3.0**.
-
----
 
 ## License
 
