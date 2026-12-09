@@ -24,7 +24,7 @@
 
 <p align="center">
   <a href="https://github.com/voidwalker-0x/horus/releases/latest"><strong>Download</strong></a> &nbsp;·&nbsp;
-  <a href="https://voidwalker-0x.github.io/horus/">Website</a> &nbsp;·&nbsp;
+  <a href="https://horus-clock.pages.dev/">Website</a> &nbsp;·&nbsp;
   <a href="#features">Features</a> &nbsp;·&nbsp;
   <a href="docs/building.md">Build Guide</a> &nbsp;·&nbsp;
   <a href="docs/languages.md">Languages</a>
@@ -66,7 +66,7 @@ You can replace built-in chimes or add custom `.wav` and `.mp3` files by clickin
 
 ## Privacy
 
-Horus does not collect telemetry, require an account, or make network calls in the background. Alarms, timers, tasks, and preferences stay locally on your PC, and update checks run only when you click **Check for updates** in Settings. Read the full [Privacy Policy](https://voidwalker-0x.github.io/horus/privacy.html).
+Horus does not collect telemetry, require an account, or make network calls in the background. Alarms, timers, tasks, and preferences stay locally on your PC, and update checks run only when you click **Check for updates** in Settings. Read the full [Privacy Policy](https://horus-clock.pages.dev/privacy.html).
 
 ## Contributing
 

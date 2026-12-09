@@ -231,9 +231,9 @@ pub fn is_allowed_external_url(url: &str) -> bool {
     u == "https://github.com/voidwalker-0x/horus"
         || u.starts_with("https://github.com/voidwalker-0x/horus/")
         || u.starts_with("https://github.com/voidwalker-0x/horus?")
-        || u == "https://voidwalker-0x.github.io/horus"
-        || u.starts_with("https://voidwalker-0x.github.io/horus/")
-        || u.starts_with("https://voidwalker-0x.github.io/horus?")
+        || u == "https://horus-clock.pages.dev"
+        || u.starts_with("https://horus-clock.pages.dev/")
+        || u.starts_with("https://horus-clock.pages.dev?")
 }
 
 #[cfg(test)]
@@ -280,7 +280,10 @@ mod tests {
             "https://github.com/voidwalker-0x/horus/releases/latest"
         ));
         assert!(is_allowed_external_url(
-            "https://voidwalker-0x.github.io/horus/"
+            "https://horus-clock.pages.dev/"
+        ));
+        assert!(!is_allowed_external_url(
+            "https://horus-clock.pages.dev.evil.com/"
         ));
         assert!(!is_allowed_external_url(
             "https://objects.githubusercontent.com/some/asset.exe"
