@@ -1,0 +1,16 @@
+# Rust build artifacts & outputs
+/target/
+/dist/
+
+# Logs & temporary files
+*.log
+*.tmp
+horus_task_*.xml
+HorusSetup-*.exe
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
