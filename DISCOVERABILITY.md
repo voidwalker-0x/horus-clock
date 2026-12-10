@@ -1,12 +1,12 @@
 # Horus Clock Discoverability & Repo Rename Guide
 
-This document tracks manual GitHub settings and the preparation checklist for renaming `voidwalker-0x/horus` to `voidwalker-0x/horus-clock` (not yet executed).
+This document tracks manual GitHub settings and the repository rename from `voidwalker-0x/horus` to `voidwalker-0x/horus-clock` (repository renamed; code and website references updated).
 
 ---
 
 ## 1. Manual GitHub Settings (Paste into Repository UI)
 
-Open `https://github.com/voidwalker-0x/horus` and click the gear icon next to **About**:
+Open `https://github.com/voidwalker-0x/horus-clock` and click the gear icon next to **About**:
 
 - **Website:**
   ```text
@@ -25,10 +25,10 @@ Open `https://github.com/voidwalker-0x/horus` and click the gear icon next to **
 
 ---
 
-## 2. Planned Repository Rename (`voidwalker-0x/horus` -> `voidwalker-0x/horus-clock`)
+## 2. Repository Rename (`voidwalker-0x/horus` -> `voidwalker-0x/horus-clock`)
 
-- **Current repository:** `voidwalker-0x/horus`
-- **Target repository name:** `voidwalker-0x/horus-clock`
+- **Previous repository:** `voidwalker-0x/horus`
+- **Current repository name:** `voidwalker-0x/horus-clock`
 
 ### What GitHub redirects automatically
 When you rename a repository in **Settings -> General -> Repository name**, GitHub automatically redirects:
@@ -38,23 +38,23 @@ When you rename a repository in **Settings -> General -> Repository name**, GitH
 
 **Important condition:** Do **not** create a new repository named `horus` under `voidwalker-0x`, or GitHub removes those redirects immediately. Hardcoded allowlists in compiled binaries (`src/updater.rs`) still expect `voidwalker-0x/horus` until the next app release (`v1.0.1` / `v1.1.0`), so update all files below in the first commit after renaming.
 
-### Files and references that must be updated after the rename
+### Files and references updated after the rename
 
 #### Rust App & Repo (`horus/`)
-| File | What to update |
+| File | Status |
 | --- | --- |
-| `Cargo.toml` | `repository = "https://github.com/voidwalker-0x/horus"` -> `horus-clock` |
-| `README.md` | Release badges, Download, Latest Release, and Issue links (`voidwalker-0x/horus` -> `horus-clock`) |
-| `SECURITY.md` | GitHub Security Advisories link |
-| `installer/horus.iss` | `AppPublisherURL`, `AppSupportURL`, and `AppUpdatesURL` |
-| `src/updater.rs` | `LATEST_RELEASE_API_URL`, `RELEASES_PAGE_URL`, `is_allowed_external_url()` prefix checks (keeping `horus` redirect fallback or migrating to `horus-clock`), and unit tests |
+| `Cargo.toml` | Updated `repository` to `https://github.com/voidwalker-0x/horus-clock` |
+| `README.md` | Updated release badges, Download, Latest Release, and Issue links to `voidwalker-0x/horus-clock` |
+| `SECURITY.md` | Updated GitHub Security Advisories link to `voidwalker-0x/horus-clock` |
+| `installer/horus.iss` | Updated `AppPublisherURL`, `AppSupportURL`, and `AppUpdatesURL` to `voidwalker-0x/horus-clock` |
+| `src/updater.rs` | Updated `RELEASES_API_URL`, `RELEASES_PAGE_URL`, `is_allowed_external_url()`, and unit tests to `voidwalker-0x/horus-clock` |
 
 #### Website (`site/` on `gh-pages`)
-| File | What to update |
+| File | Status |
 | --- | --- |
-| `index.html` | Navbar GitHub link, Download CTA links, footer Source/Releases/Issues links, and JSON-LD `downloadUrl` / `codeRepository` |
-| `privacy.html` | Footer Source/Releases/Issues links |
-| `site.js` | `ALLOWED_PREFIX` (`https://github.com/voidwalker-0x/horus/releases/download/`) and `fetch(...)` GitHub Releases API URL |
+| `index.html` | Updated navbar, CTAs, footer links, and JSON-LD `downloadUrl` / `codeRepository` to `voidwalker-0x/horus-clock` |
+| `privacy.html` | Updated footer links to `voidwalker-0x/horus-clock` |
+| `site.js` | Updated `ALLOWED_PREFIX` and GitHub Releases API `fetch(...)` URL to `voidwalker-0x/horus-clock` |
 
 #### Local & Hosting Configuration
 - Update local Git remote URL in both local folders:

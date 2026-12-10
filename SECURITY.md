@@ -15,4 +15,4 @@
 
 ## Reporting a Vulnerability
 
-If you discover a security issue, please report it privately via [GitHub Security Advisories](https://github.com/voidwalker-0x/horus/security/advisories/new) rather than opening a public issue.
+If you discover a security issue, please report it privately via [GitHub Security Advisories](https://github.com/voidwalker-0x/horus-clock/security/advisories/new) rather than opening a public issue.

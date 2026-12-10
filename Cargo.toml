@@ -3,7 +3,7 @@ name = "horus"
 version = "1.0.0"
 edition = "2021"
 license = "GPL-3.0-only"
-repository = "https://github.com/voidwalker-0x/horus"
+repository = "https://github.com/voidwalker-0x/horus-clock"
 homepage = "https://horus-clock.pages.dev/"
 description = "Horus — Minimalist clock, focus timer, world clock, and native alarms for Windows 11"
 

@@ -8,8 +8,8 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const RELEASES_API_URL: &str =
-    "https://api.github.com/repos/voidwalker-0x/horus/releases/latest";
-pub const RELEASES_PAGE_URL: &str = "https://github.com/voidwalker-0x/horus/releases";
+    "https://api.github.com/repos/voidwalker-0x/horus-clock/releases/latest";
+pub const RELEASES_PAGE_URL: &str = "https://github.com/voidwalker-0x/horus-clock/releases";
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
 pub struct UpdateCheckResult {
@@ -228,9 +228,9 @@ pub fn is_allowed_external_url(url: &str) -> bool {
     {
         return false;
     }
-    u == "https://github.com/voidwalker-0x/horus"
-        || u.starts_with("https://github.com/voidwalker-0x/horus/")
-        || u.starts_with("https://github.com/voidwalker-0x/horus?")
+    u == "https://github.com/voidwalker-0x/horus-clock"
+        || u.starts_with("https://github.com/voidwalker-0x/horus-clock/")
+        || u.starts_with("https://github.com/voidwalker-0x/horus-clock?")
         || u == "https://horus-clock.pages.dev"
         || u.starts_with("https://horus-clock.pages.dev/")
         || u.starts_with("https://horus-clock.pages.dev?")
@@ -254,16 +254,16 @@ mod tests {
     fn parses_github_release_and_selects_exe_asset() {
         let json = r#"{
             "tag_name": "v1.1.0",
-            "html_url": "https://github.com/voidwalker-0x/horus/releases/tag/v1.1.0",
+            "html_url": "https://github.com/voidwalker-0x/horus-clock/releases/tag/v1.1.0",
             "body": "Added smooth animations and GitHub updater.",
             "assets": [
                 {
                     "name": "HorusSetup-1.1.0.exe",
-                    "browser_download_url": "https://github.com/voidwalker-0x/horus/releases/download/v1.1.0/HorusSetup-1.1.0.exe"
+                    "browser_download_url": "https://github.com/voidwalker-0x/horus-clock/releases/download/v1.1.0/HorusSetup-1.1.0.exe"
                 },
                 {
                     "name": "SHA256SUMS.txt",
-                    "browser_download_url": "https://github.com/voidwalker-0x/horus/releases/download/v1.1.0/SHA256SUMS.txt"
+                    "browser_download_url": "https://github.com/voidwalker-0x/horus-clock/releases/download/v1.1.0/SHA256SUMS.txt"
                 }
             ]
         }"#;
@@ -277,7 +277,7 @@ mod tests {
     #[test]
     fn validates_allowed_external_urls() {
         assert!(is_allowed_external_url(
-            "https://github.com/voidwalker-0x/horus/releases/latest"
+            "https://github.com/voidwalker-0x/horus-clock/releases/latest"
         ));
         assert!(is_allowed_external_url(
             "https://horus-clock.pages.dev/"
@@ -292,10 +292,10 @@ mod tests {
             "https://release-assets.githubusercontent.com/some/asset.exe"
         ));
         assert!(!is_allowed_external_url(
-            "https://github.com/voidwalker-0x/horus-evil"
+            "https://github.com/voidwalker-0x/horus-clock-evil"
         ));
         assert!(!is_allowed_external_url(
-            "https://github.com/voidwalker-0x/horus/../../attacker/repo"
+            "https://github.com/voidwalker-0x/horus-clock/../../attacker/repo"
         ));
         assert!(!is_allowed_external_url("https://evil.example.com/payload.exe"));
         assert!(!is_allowed_external_url("file:///C:/Windows/System32/cmd.exe"));

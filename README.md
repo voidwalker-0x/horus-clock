@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/voidwalker-0x/horus/releases/latest">
-    <img src="https://img.shields.io/github/v/release/voidwalker-0x/horus?label=latest%20release&color=ea580c" alt="Latest Release" />
+  <a href="https://github.com/voidwalker-0x/horus-clock/releases/latest">
+    <img src="https://img.shields.io/github/v/release/voidwalker-0x/horus-clock?label=latest%20release&color=ea580c" alt="Latest Release" />
   </a>
-  <a href="https://github.com/voidwalker-0x/horus/releases">
-    <img src="https://img.shields.io/github/downloads/voidwalker-0x/horus/total?label=downloads&color=ea580c" alt="Downloads" />
+  <a href="https://github.com/voidwalker-0x/horus-clock/releases">
+    <img src="https://img.shields.io/github/downloads/voidwalker-0x/horus-clock/total?label=downloads&color=ea580c" alt="Downloads" />
   </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0" />
@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/voidwalker-0x/horus/releases/latest"><strong>Download</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/voidwalker-0x/horus-clock/releases/latest"><strong>Download</strong></a> &nbsp;·&nbsp;
   <a href="https://horus-clock.pages.dev/">Website</a> &nbsp;·&nbsp;
   <a href="#features">Features</a> &nbsp;·&nbsp;
   <a href="docs/building.md">Build Guide</a> &nbsp;·&nbsp;
@@ -46,7 +46,7 @@
 
 ## Download & Install
 
-1. Download `HorusSetup-1.0.0.exe` (or the portable `horus.exe`) from [**Latest Release**](https://github.com/voidwalker-0x/horus/releases/latest).
+1. Download `HorusSetup-1.0.0.exe` (or the portable `horus.exe`) from [**Latest Release**](https://github.com/voidwalker-0x/horus-clock/releases/latest).
 2. Run the installer and pick your preferred language (**English**, **Português (Brasil)**, **Español**, or **Français**).
 3. Launch **Horus Clock** from the Start Menu or Desktop shortcut.
 
@@ -71,7 +71,7 @@ Horus Clock does not collect telemetry, require an account, or make network call
 
 ## Contributing
 
-- **Report a bug:** open an [Issue](https://github.com/voidwalker-0x/horus/issues) with your Windows version and steps to reproduce.
+- **Report a bug:** open an [Issue](https://github.com/voidwalker-0x/horus-clock/issues) with your Windows version and steps to reproduce.
 - **Write code:** fork the repository, create a branch, run `cargo test`, and submit a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Translate:** Horus Clock ships in 4 languages; add yours via [docs/languages.md](docs/languages.md).
 
