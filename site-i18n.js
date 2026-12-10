@@ -5,9 +5,9 @@
     en: {
       htmlLang: 'en',
       locale: 'en-US',
-      pageTitle: 'Horus | Desktop Clock & Focus Timer for Windows 11',
-      pageDesc: 'Horus is a free, open-source Windows 11 clock written in Rust with Focus Sessions, alarms that ring when closed, a 1/100s stopwatch, and a solar World Clock.',
-      privacyPageTitle: 'Privacy Policy | Horus',
+      pageTitle: 'Horus Clock — Desktop Clock & Focus Timer for Windows 11',
+      pageDesc: 'Horus Clock is a free, open-source, offline Rust desktop clock with a focus timer, world clock, and native alarms for Windows 11.',
+      privacyPageTitle: 'Privacy Policy — Horus Clock',
 
       navWorld: 'World Clock',
       navFeatures: 'Features',
@@ -18,7 +18,7 @@
       navBackHome: 'Back to Home',
       langSwitchAria: 'Language switcher',
 
-      heroTitle: 'A quiet clock for Windows 11',
+      heroTitle: 'Horus Clock for Windows 11',
       heroSub: 'Focus sessions, a 60fps timer, alarms that ring even when closed, and a live solar World Clock in one native Rust app.',
       heroBtnPrimary: 'Download for Windows 11',
       heroBtnSecondary: 'Source on GitHub',
@@ -134,9 +134,9 @@
     'pt-BR': {
       htmlLang: 'pt-BR',
       locale: 'pt-BR',
-      pageTitle: 'Horus | Relógio e Foco para Windows 11',
-      pageDesc: 'Horus é um relógio gratuito e open-source em Rust para Windows 11 com Sessões de Foco, alarmes que tocam com o app fechado, cronômetro e Relógio Mundial solar.',
-      privacyPageTitle: 'Política de Privacidade | Horus',
+      pageTitle: 'Horus Clock — Relógio e Foco para Windows 11',
+      pageDesc: 'Horus Clock é um relógio gratuito e open-source em Rust para Windows 11 com Sessões de Foco, alarmes que tocam com o app fechado, cronômetro e Relógio Mundial solar.',
+      privacyPageTitle: 'Política de Privacidade — Horus Clock',
 
       navWorld: 'Relógio Mundial',
       navFeatures: 'Recursos',
@@ -147,7 +147,7 @@
       navBackHome: 'Voltar ao início',
       langSwitchAria: 'Seletor de idioma',
 
-      heroTitle: 'Um relógio leve para o Windows 11',
+      heroTitle: 'Horus Clock para Windows 11',
       heroSub: 'Sessões de foco, temporizador a 60fps, alarmes que tocam mesmo com o app fechado e Relógio Mundial com ciclo solar em um aplicativo nativo em Rust.',
       heroBtnPrimary: 'Baixar para Windows 11',
       heroBtnSecondary: 'Código no GitHub',
@@ -263,9 +263,9 @@
     es: {
       htmlLang: 'es',
       locale: 'es-ES',
-      pageTitle: 'Horus | Reloj y Enfoque para Windows 11',
-      pageDesc: 'Horus es un reloj gratuito y abierto en Rust para Windows 11 con Sesiones de Enfoque, alarmas que suenan con la app cerrada, cronómetro y Reloj Mundial solar.',
-      privacyPageTitle: 'Política de Privacidad | Horus',
+      pageTitle: 'Horus Clock — Reloj y Enfoque para Windows 11',
+      pageDesc: 'Horus Clock es un reloj gratuito y abierto en Rust para Windows 11 con Sesiones de Enfoque, alarmas que suenan con la app cerrada, cronómetro y Reloj Mundial solar.',
+      privacyPageTitle: 'Política de Privacidad — Horus Clock',
 
       navWorld: 'Reloj Mundial',
       navFeatures: 'Funciones',
@@ -276,7 +276,7 @@
       navBackHome: 'Volver al inicio',
       langSwitchAria: 'Selector de idioma',
 
-      heroTitle: 'Un reloj ligero para Windows 11',
+      heroTitle: 'Horus Clock para Windows 11',
       heroSub: 'Sesiones de enfoque, temporizador a 60fps, alarmas que suenan con la app cerrada y Reloj Mundial solar en una aplicación nativa en Rust.',
       heroBtnPrimary: 'Descargar para Windows 11',
       heroBtnSecondary: 'Código en GitHub',
@@ -392,9 +392,9 @@
     fr: {
       htmlLang: 'fr',
       locale: 'fr-FR',
-      pageTitle: 'Horus | Horloge et Focus pour Windows 11',
-      pageDesc: 'Horus est une horloge open-source en Rust pour Windows 11 avec Sessions Focus, alarmes actives même fermée, chronomètre et Horloge Mondiale solaire.',
-      privacyPageTitle: 'Politique de confidentialité | Horus',
+      pageTitle: 'Horus Clock — Horloge et Focus pour Windows 11',
+      pageDesc: 'Horus Clock est une horloge open-source en Rust pour Windows 11 avec Sessions Focus, alarmes actives même fermée, chronomètre et Horloge Mondiale solaire.',
+      privacyPageTitle: 'Politique de confidentialité — Horus Clock',
 
       navWorld: 'Horloge Mondiale',
       navFeatures: 'Fonctions',
@@ -405,7 +405,7 @@
       navBackHome: "Retour à l'accueil",
       langSwitchAria: 'Sélecteur de langue',
 
-      heroTitle: 'Une horloge légère pour Windows 11',
+      heroTitle: 'Horus Clock pour Windows 11',
       heroSub: 'Sessions focus, minuteur à 60fps, alarmes actives même application fermée et Horloge Mondiale solaire dans une application native en Rust.',
       heroBtnPrimary: 'Télécharger pour Windows 11',
       heroBtnSecondary: 'Code sur GitHub',
