@@ -437,7 +437,7 @@
   function syncLatestRelease() {
     const CACHE_KEY = 'horus_latest_release_v1';
     const CACHE_TTL_MS = 30 * 60 * 1000;
-    const ALLOWED_PREFIX = 'https://github.com/voidwalker-0x/horus/releases/download/';
+    const ALLOWED_PREFIX = 'https://github.com/voidwalker-0x/horus-clock/releases/download/';
 
     function applyPayload(data) {
       if (!data || !Number.isFinite(data.sizeBytes) || data.sizeBytes <= 0 || !data.installerName) return;
@@ -467,7 +467,7 @@
     const controller = typeof AbortController === 'function' ? new AbortController() : null;
     const timeoutId = controller ? setTimeout(() => controller.abort(), 6000) : null;
 
-    fetch('https://api.github.com/repos/voidwalker-0x/horus/releases/latest', {
+    fetch('https://api.github.com/repos/voidwalker-0x/horus-clock/releases/latest', {
       headers: { Accept: 'application/vnd.github+json' },
       signal: controller ? controller.signal : undefined
     })
