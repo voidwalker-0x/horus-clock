@@ -2,6 +2,19 @@
 
 All notable changes to **Horus** are documented in this file.
 
+## [1.0.1] - 2026-12-21
+
+### Added
+- Replaced the test trigger button with **Disable all** and **Enable all** controls in the Alarms view.
+- Automatic chronological sorting of alarms by time of day.
+- Expanded custom offline audio decoding via Symphonia (`symphonia-all`) supporting `.mp3`, `.wav`, `.ogg`, `.flac`, `.m4a`, and `.aac`, independent of Windows Media Player.
+
+### Fixed
+- Manual time picker editing in the alarm modal (autofill suppression, consistent digit size, focus/select behavior, and Enter/click save).
+- Unlocked weekday repeat buttons when "Repeat alarm" is unchecked (clicking a day now toggles repeat automatically).
+- Prevented alarm and city modals from closing accidentally when dragging a text selection outside the modal border.
+- Lazy audio output stream handling with in-memory buffering and ID3v2/MPEG frame sync fallback for custom MP3 files.
+
 ## [1.0.0] - 2026-12-07
 
 ### Added

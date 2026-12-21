@@ -316,6 +316,15 @@ input, textarea, select {
   background-color: var(--surface-hover);
 }
 
+.secondary-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.secondary-btn:disabled:hover {
+  background-color: var(--surface-2);
+}
+
 .pill-btn {
   padding: 6px 12px;
   border-radius: 999px;
@@ -931,6 +940,8 @@ h3 {
 .picker-input {
   width: 66px;
   height: 54px;
+  padding: 0;
+  line-height: 52px;
   text-align: center;
   font-size: 32px;
   font-weight: 700;
@@ -939,6 +950,21 @@ h3 {
   border: 1px solid var(--border-strong);
   color: var(--text);
   outline: none;
+  transition: border-color 140ms ease;
+}
+
+.picker-input:focus {
+  border-color: var(--accent);
+}
+
+.picker-input:-webkit-autofill,
+.picker-input:-webkit-autofill:hover,
+.picker-input:-webkit-autofill:focus {
+  font-size: 32px !important;
+  font-weight: 700 !important;
+  -webkit-text-fill-color: var(--text) !important;
+  box-shadow: 0 0 0 100px var(--surface) inset !important;
+  caret-color: var(--text);
 }
 
 .picker-day-btn {

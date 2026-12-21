@@ -6,8 +6,8 @@ fn main() {
         res.set_icon("assets/app.ico");
         res.set("ProductName", "Horus");
         res.set("FileDescription", "Horus — Relógio para Windows 11");
-        res.set("FileVersion", "1.0.0.0");
-        res.set("ProductVersion", "1.0.0.0");
+        res.set("FileVersion", "1.0.1.0");
+        res.set("ProductVersion", "1.0.1.0");
         res.set("OriginalFilename", "horus.exe");
         if let Err(err) = res.compile() {
             panic!("failed to compile Windows resources: {err}");

@@ -1,11 +1,13 @@
 use crate::models::{chime_file_stem, is_valid_custom_sound_id, normalize_sound_id, CHIME_SPECS};
 use crate::storage::{data_dir, log_event};
 use rodio::{Decoder, OutputStream, Sink, Source};
-use std::fs::File;
-use std::io::BufReader;
+use std::io::Cursor;
 use std::path::PathBuf;
 use std::sync::mpsc::{self, Sender};
 use std::time::Duration;
+
+const CUSTOM_AUDIO_EXTENSIONS: &[&str] = &["wav", "mp3", "ogg", "flac", "m4a", "aac"];
+const MAX_CUSTOM_AUDIO_BYTES: u64 = 50 * 1024 * 1024;
 
 #[derive(Debug)]
 enum AudioCmd {
@@ -20,7 +22,7 @@ pub struct AudioEngine {
     tx: Sender<AudioCmd>,
 }
 
-/// Lists user-dropped `.mp3` / `.wav` alarm files inside `%APPDATA%\Horus\sounds\`
+/// Lists user-dropped audio alarm files inside `%APPDATA%\Horus\sounds\`
 /// (skipping override stems `01_chimes`..`10_ascending` so overrides replace built-ins cleanly).
 pub fn list_custom_alarm_files() -> Vec<String> {
     let dir = data_dir().join("sounds");
@@ -37,9 +39,9 @@ pub fn list_custom_alarm_files() -> Vec<String> {
             continue;
         };
         let lower = fname.to_ascii_lowercase();
-        let Some(stem) = lower
-            .strip_suffix(".mp3")
-            .or_else(|| lower.strip_suffix(".wav"))
+        let Some(stem) = CUSTOM_AUDIO_EXTENSIONS
+            .iter()
+            .find_map(|ext| lower.strip_suffix(&format!(".{ext}")))
         else {
             continue;
         };
@@ -76,7 +78,7 @@ pub fn resolve_custom_chime_path(sound: &str) -> Option<PathBuf> {
     }
 
     for dir in dirs {
-        for ext in ["wav", "mp3"] {
+        for ext in CUSTOM_AUDIO_EXTENSIONS {
             let candidate = dir.join(format!("{stem}.{ext}"));
             if candidate.is_file() {
                 return Some(candidate);
@@ -92,49 +94,52 @@ impl AudioEngine {
         std::thread::Builder::new()
             .name("horus-audio".to_string())
             .spawn(move || {
-                let Ok((_stream, handle)) = OutputStream::try_default() else {
-                    log_event(
-                        "ERROR",
-                        "audio::OutputStream",
-                        "failed to initialize default audio output stream",
-                    );
-                    return;
-                };
-                let mut active_sink: Option<Sink> = None;
+                let mut active_playback: Option<(OutputStream, Sink)> = None;
 
                 while let Ok(cmd) = rx.recv() {
-                    match cmd {
+                    let (sound, volume, looped) = match cmd {
                         AudioCmd::Stop => {
-                            if let Some(sink) = active_sink.take() {
+                            if let Some((_stream, sink)) = active_playback.take() {
                                 sink.stop();
                             }
+                            continue;
                         }
                         AudioCmd::SetVolume(vol) => {
-                            if let Some(ref sink) = active_sink {
+                            if let Some((_, ref sink)) = active_playback {
                                 sink.set_volume((vol.clamp(0, 100) as f32) / 100.0);
                             }
+                            continue;
                         }
-                        AudioCmd::StartLoop { sound, volume } => {
-                            if let Some(sink) = active_sink.take() {
-                                sink.stop();
-                            }
-                            if let Ok(sink) = Sink::try_new(&handle) {
+                        AudioCmd::StartLoop { sound, volume } => (sound, volume, true),
+                        AudioCmd::PlayOnce { sound, volume } => (sound, volume, false),
+                    };
+
+                    if let Some((_stream, sink)) = active_playback.take() {
+                        sink.stop();
+                    }
+
+                    match OutputStream::try_default() {
+                        Ok((stream, handle)) => match Sink::try_new(&handle) {
+                            Ok(sink) => {
                                 sink.set_volume((volume.clamp(0, 100) as f32) / 100.0);
-                                append_sound(&sink, &sound, true);
+                                append_sound(&sink, &sound, looped);
                                 sink.play();
-                                active_sink = Some(sink);
+                                active_playback = Some((stream, sink));
                             }
-                        }
-                        AudioCmd::PlayOnce { sound, volume } => {
-                            if let Some(sink) = active_sink.take() {
-                                sink.stop();
+                            Err(err) => {
+                                log_event(
+                                    "ERROR",
+                                    "audio::Sink::try_new",
+                                    &format!("failed to create audio sink: {err}"),
+                                );
                             }
-                            if let Ok(sink) = Sink::try_new(&handle) {
-                                sink.set_volume((volume.clamp(0, 100) as f32) / 100.0);
-                                append_sound(&sink, &sound, false);
-                                sink.play();
-                                active_sink = Some(sink);
-                            }
+                        },
+                        Err(err) => {
+                            log_event(
+                                "ERROR",
+                                "audio::OutputStream::try_default",
+                                &format!("failed to open default audio output device: {err}"),
+                            );
                         }
                     }
                 }
@@ -166,23 +171,149 @@ impl AudioEngine {
     }
 }
 
+fn magic_hex(bytes: &[u8]) -> String {
+    bytes
+        .iter()
+        .take(12)
+        .map(|b| format!("{b:02X}"))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn find_mpeg_frame_sync(slice: &[u8], start: usize) -> Option<usize> {
+    let limit = slice.len().min(65_536);
+    if limit < 4 || start >= limit - 3 {
+        return None;
+    }
+    for i in start..(limit - 3) {
+        let b0 = slice[i];
+        let b1 = slice[i + 1];
+        let b2 = slice[i + 2];
+        if b0 == 0xFF
+            && (b1 & 0xE0) == 0xE0
+            && (b1 & 0x18) != 0x08
+            && (b1 & 0x06) != 0x00
+            && (b2 & 0xF0) != 0xF0
+        {
+            return Some(i);
+        }
+    }
+    None
+}
+
+pub(crate) fn strip_id3v2_and_seek_mp3_sync(bytes: &[u8]) -> Option<&[u8]> {
+    if bytes.len() >= 10 && &bytes[0..3] == b"ID3" {
+        let tag_size = ((bytes[6] as usize & 0x7F) << 21)
+            | ((bytes[7] as usize & 0x7F) << 14)
+            | ((bytes[8] as usize & 0x7F) << 7)
+            | (bytes[9] as usize & 0x7F);
+        let footer = if (bytes[5] & 0x10) != 0 { 10 } else { 0 };
+        let offset = 10usize.saturating_add(tag_size).saturating_add(footer);
+        let after = bytes.get(offset..)?;
+        if let Some(sync_idx) = find_mpeg_frame_sync(after, 0) {
+            return Some(&after[sync_idx..]);
+        }
+        return Some(after);
+    }
+    find_mpeg_frame_sync(bytes, 1).map(|idx| &bytes[idx..])
+}
+
 fn append_sound(sink: &Sink, sound: &str, looped: bool) {
     if let Some(path) = resolve_custom_chime_path(sound) {
-        if let Ok(file) = File::open(&path) {
-            if let Ok(decoder) = Decoder::new(BufReader::new(file)) {
-                if looped {
-                    sink.append(decoder.repeat_infinite());
-                } else {
-                    sink.append(decoder);
+        let meta = std::fs::metadata(&path);
+        match meta {
+            Ok(m) if m.len() == 0 || m.len() > MAX_CUSTOM_AUDIO_BYTES => {
+                log_event(
+                    "WARN",
+                    "audio::append_sound",
+                    &format!(
+                        "custom audio rejected by size ({} bytes) at {}, falling back to synth",
+                        m.len(),
+                        path.display()
+                    ),
+                );
+            }
+            Ok(_) => match std::fs::read(&path) {
+                Ok(bytes) => match Decoder::new(Cursor::new(bytes.clone())) {
+                    Ok(decoder) => {
+                        if looped {
+                            sink.append(decoder.repeat_infinite());
+                        } else {
+                            sink.append(decoder);
+                        }
+                        return;
+                    }
+                    Err(primary_err) => {
+                        if let Some(trimmed) = strip_id3v2_and_seek_mp3_sync(&bytes) {
+                            match Decoder::new_mp3(Cursor::new(trimmed.to_vec())) {
+                                Ok(decoder) => {
+                                    log_event(
+                                        "WARN",
+                                        "audio::append_sound",
+                                        &format!(
+                                            "custom audio decoded after stripping ID3v2/leading bytes at {}",
+                                            path.display()
+                                        ),
+                                    );
+                                    if looped {
+                                        sink.append(decoder.repeat_infinite());
+                                    } else {
+                                        sink.append(decoder);
+                                    }
+                                    return;
+                                }
+                                Err(retry_err) => {
+                                    log_event(
+                                        "WARN",
+                                        "audio::append_sound",
+                                        &format!(
+                                            "custom audio failed to decode at {} (size={}, magic=[{}], primary={}, retry={}), falling back to synth",
+                                            path.display(),
+                                            bytes.len(),
+                                            magic_hex(&bytes),
+                                            primary_err,
+                                            retry_err
+                                        ),
+                                    );
+                                }
+                            }
+                        } else {
+                            log_event(
+                                "WARN",
+                                "audio::append_sound",
+                                &format!(
+                                    "custom audio failed to decode at {} (size={}, magic=[{}], err={}), falling back to synth",
+                                    path.display(),
+                                    bytes.len(),
+                                    magic_hex(&bytes),
+                                    primary_err
+                                ),
+                            );
+                        }
+                    }
+                },
+                Err(io_err) => {
+                    log_event(
+                        "WARN",
+                        "audio::append_sound",
+                        &format!(
+                            "failed to read custom audio at {}: {io_err}, falling back to synth",
+                            path.display()
+                        ),
+                    );
                 }
-                return;
+            },
+            Err(io_err) => {
+                log_event(
+                    "WARN",
+                    "audio::append_sound",
+                    &format!(
+                        "failed to stat custom audio at {}: {io_err}, falling back to synth",
+                        path.display()
+                    ),
+                );
             }
         }
-        log_event(
-            "WARN",
-            "audio::append_sound",
-            &format!("custom audio unreadable at {}, falling back to synth", path.display()),
-        );
     }
 
     let synth = SynthesizedChime::new(sound);
@@ -417,8 +548,8 @@ mod tests {
                 .join("alarms")
                 .join(format!("{stem}.mp3"));
             assert!(path.is_file(), "missing bundled alarm chime {}", path.display());
-            let file = File::open(&path).expect("open bundled alarm mp3");
-            let decoder = Decoder::new(BufReader::new(file))
+            let bytes = std::fs::read(&path).expect("read bundled alarm mp3");
+            let decoder = Decoder::new(Cursor::new(bytes))
                 .unwrap_or_else(|e| panic!("rodio failed to decode {}: {e}", path.display()));
             assert!(decoder.channels() > 0, "no channels in {}", path.display());
             assert!(decoder.sample_rate() > 0, "invalid sample rate in {}", path.display());
@@ -429,5 +560,13 @@ mod tests {
                 path.display()
             );
         }
+    }
+
+    #[test]
+    fn strips_id3v2_and_finds_mpeg_sync_frame() {
+        let mut fake = vec![b'I', b'D', b'3', 4, 0, 0, 0, 0, 0, 4, 0xAA, 0xBB, 0xCC, 0xDD];
+        fake.extend_from_slice(&[0x00, 0x00, 0xFF, 0xFB, 0x90, 0x64]);
+        let trimmed = strip_id3v2_and_seek_mp3_sync(&fake).expect("should find MPEG sync");
+        assert_eq!(&trimmed[..2], &[0xFF, 0xFB]);
     }
 }

@@ -45,7 +45,9 @@ pub fn is_valid_custom_sound_id(raw: &str) -> bool {
         return false;
     }
     let lower = name.to_ascii_lowercase();
-    lower.ends_with(".mp3") || lower.ends_with(".wav")
+    [".mp3", ".wav", ".ogg", ".flac", ".m4a", ".aac"]
+        .iter()
+        .any(|ext| lower.ends_with(ext))
 }
 
 pub fn sanitize_sound_id(raw: &str) -> String {
@@ -755,6 +757,10 @@ mod tests {
     fn validates_custom_sound_id_and_blocks_colon_ads() {
         assert!(is_valid_custom_sound_id("custom:alarm_test.wav"));
         assert!(is_valid_custom_sound_id("custom:Morning_Chime.MP3"));
+        assert!(is_valid_custom_sound_id("custom:nature_bell.ogg"));
+        assert!(is_valid_custom_sound_id("custom:studio_chime.flac"));
+        assert!(is_valid_custom_sound_id("custom:phone_tone.m4a"));
+        assert!(is_valid_custom_sound_id("custom:soft_ping.aac"));
         assert!(!is_valid_custom_sound_id("custom:D:evil.mp3"));
         assert!(!is_valid_custom_sound_id("custom:note.txt:stream.wav"));
         assert!(!is_valid_custom_sound_id("custom:../escape.mp3"));

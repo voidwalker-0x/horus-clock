@@ -154,7 +154,7 @@
   function chimeName(soundId) {
     const norm = normalizeSoundId(soundId);
     if (norm.startsWith('custom:')) {
-      return norm.slice(7).replace(/\.(mp3|wav)$/i, '');
+      return norm.slice(7).replace(/\.(mp3|wav|ogg|flac|m4a|aac)$/i, '');
     }
     const p = langPack();
     const fb = (window.HORUS_I18N && window.HORUS_I18N.en && window.HORUS_I18N.en.chimes) || {};
@@ -189,7 +189,7 @@
       const opts = customSounds
         .map(fname => {
           const id = `custom:${fname}`;
-          const label = fname.replace(/\.(mp3|wav)$/i, '');
+          const label = fname.replace(/\.(mp3|wav|ogg|flac|m4a|aac)$/i, '');
           return `<option value="${escapeHtml(id)}">${escapeHtml(label)}</option>`;
         })
         .join('');
@@ -1108,14 +1108,51 @@
     return t('snoozeMinShort', { m: mins });
   }
 
+  function alarmTimeMinutes(timeStr) {
+    const [hh, mm] = String(timeStr || '00:00').split(':').map(Number);
+    const h = Number.isFinite(hh) ? Math.max(0, Math.min(23, hh)) : 0;
+    const m = Number.isFinite(mm) ? Math.max(0, Math.min(59, mm)) : 0;
+    return h * 60 + m;
+  }
+
+  function sortAlarmsByTime() {
+    if (!Array.isArray(appState.alarms)) return;
+    appState.alarms.sort((a, b) => {
+      const diff = alarmTimeMinutes(a.time) - alarmTimeMinutes(b.time);
+      if (diff !== 0) return diff;
+      const lbl = String(a.label || '').localeCompare(String(b.label || ''));
+      if (lbl !== 0) return lbl;
+      return Number(a.id || 0) - Number(b.id || 0);
+    });
+  }
+
+  function bindOverlayBackdropClose(overlayEl, closeFn) {
+    if (!overlayEl) return;
+    let startedOnBackdrop = false;
+    overlayEl.addEventListener('mousedown', e => {
+      startedOnBackdrop = e.target === overlayEl;
+    });
+    overlayEl.addEventListener('click', e => {
+      if (startedOnBackdrop && e.target === overlayEl) {
+        closeFn();
+      }
+      startedOnBackdrop = false;
+    });
+  }
+
   function renderAlarms() {
     const grid = document.getElementById('alarms-grid');
     if (!grid) return;
+    sortAlarmsByTime();
     let activeCount = 0;
+    const disableAllBtn = document.getElementById('btn-disable-all-alarms');
+    const enableAllBtn = document.getElementById('btn-enable-all-alarms');
 
     if (!appState.alarms.length) {
       grid.innerHTML = `<div class="card panel-pad" style="grid-column:1/-1; text-align:center; color:var(--muted); font-size:13px;">${escapeHtml(t('alarmsEmpty'))}</div>`;
       document.getElementById('alarm-active-badge').textContent = '0';
+      if (disableAllBtn) disableAllBtn.disabled = true;
+      if (enableAllBtn) enableAllBtn.disabled = true;
       return;
     }
 
@@ -1147,6 +1184,8 @@
     }).join('');
 
     document.getElementById('alarm-active-badge').textContent = String(activeCount);
+    if (disableAllBtn) disableAllBtn.disabled = activeCount === 0;
+    if (enableAllBtn) enableAllBtn.disabled = activeCount === appState.alarms.length;
 
     grid.querySelectorAll('[data-alarm-card]').forEach(card => {
       card.addEventListener('click', () => openAlarmModal(Number(card.dataset.alarmCard)));
@@ -1189,16 +1228,26 @@
 
   function renderModalDays() {
     const wrap = document.getElementById('picker-days');
-    const repeatOn = document.getElementById('input-alarm-repeat').checked;
+    const repeatCheckbox = document.getElementById('input-alarm-repeat');
+    const repeatOn = repeatCheckbox.checked;
     const daysArr = langPack().dayLetters || ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
     wrap.innerHTML = daysArr.map((d, idx) => {
       const active = repeatOn && modalDays[idx];
-      return `<button type="button" data-day-idx="${idx}" data-active="${active ? 'true' : 'false'}" ${repeatOn ? '' : 'disabled'} class="picker-day-btn">${d}</button>`;
+      return `<button type="button" data-day-idx="${idx}" data-active="${active ? 'true' : 'false'}" class="picker-day-btn">${d}</button>`;
     }).join('');
     wrap.querySelectorAll('[data-day-idx]').forEach(b => {
       b.addEventListener('click', () => {
         const idx = Number(b.dataset.dayIdx);
-        modalDays[idx] = !modalDays[idx];
+        if (!repeatCheckbox.checked) {
+          modalDays = [false, false, false, false, false, false, false];
+          modalDays[idx] = true;
+          repeatCheckbox.checked = true;
+        } else {
+          modalDays[idx] = !modalDays[idx];
+          if (!modalDays.some(Boolean)) {
+            repeatCheckbox.checked = false;
+          }
+        }
         renderModalDays();
       });
     });
@@ -1257,26 +1306,63 @@
     syncPickerDisplay();
   });
 
-  document.getElementById('picker-hour').addEventListener('change', e => {
-    const n = parseInt(e.target.value, 10);
-    if (!Number.isNaN(n)) {
-      if (appState.settings.use_24h) modalHour24 = Math.max(0, Math.min(23, n));
-      else {
-        const clamped12 = Math.max(1, Math.min(12, n));
-        const isPm = modalHour24 >= 12;
-        modalHour24 = (clamped12 % 12) + (isPm ? 12 : 0);
-      }
+  function parsePickerHour(rawValue) {
+    const n = parseInt(rawValue, 10);
+    if (Number.isNaN(n)) return;
+    if (appState.settings.use_24h) modalHour24 = Math.max(0, Math.min(23, n));
+    else {
+      const clamped12 = Math.max(1, Math.min(12, n));
+      const isPm = modalHour24 >= 12;
+      modalHour24 = (clamped12 % 12) + (isPm ? 12 : 0);
     }
-    syncPickerDisplay();
-  });
+  }
 
-  document.getElementById('picker-minute').addEventListener('change', e => {
-    const n = parseInt(e.target.value, 10);
+  function parsePickerMinute(rawValue) {
+    const n = parseInt(rawValue, 10);
     if (!Number.isNaN(n)) modalMinute = Math.max(0, Math.min(59, n));
+  }
+
+  const pickerHourEl = document.getElementById('picker-hour');
+  const pickerMinuteEl = document.getElementById('picker-minute');
+
+  pickerHourEl.addEventListener('focus', e => e.target.select());
+  pickerHourEl.addEventListener('input', e => {
+    const clean = e.target.value.replace(/\D/g, '').slice(0, 2);
+    if (e.target.value !== clean) e.target.value = clean;
+    if (clean.length > 0) parsePickerHour(clean);
+  });
+  pickerHourEl.addEventListener('change', e => {
+    parsePickerHour(e.target.value);
+    syncPickerDisplay();
+  });
+  pickerHourEl.addEventListener('blur', e => {
+    parsePickerHour(e.target.value);
     syncPickerDisplay();
   });
 
-  document.getElementById('input-alarm-repeat').addEventListener('change', renderModalDays);
+  pickerMinuteEl.addEventListener('focus', e => e.target.select());
+  pickerMinuteEl.addEventListener('input', e => {
+    const clean = e.target.value.replace(/\D/g, '').slice(0, 2);
+    if (e.target.value !== clean) e.target.value = clean;
+    if (clean.length > 0) parsePickerMinute(clean);
+  });
+  pickerMinuteEl.addEventListener('change', e => {
+    parsePickerMinute(e.target.value);
+    syncPickerDisplay();
+  });
+  pickerMinuteEl.addEventListener('blur', e => {
+    parsePickerMinute(e.target.value);
+    syncPickerDisplay();
+  });
+
+  document.getElementById('input-alarm-repeat').addEventListener('change', e => {
+    if (!e.target.checked) {
+      modalDays = [false, false, false, false, false, false, false];
+    } else if (!modalDays.some(Boolean)) {
+      modalDays = [false, true, true, true, true, true, false];
+    }
+    renderModalDays();
+  });
   document.getElementById('input-alarm-sound').addEventListener('change', e => {
     if (previewSource === 'modal') {
       sendIpc({
@@ -1298,9 +1384,7 @@
   document.getElementById('btn-open-new-alarm').addEventListener('click', () => openAlarmModal(null));
   document.getElementById('btn-close-alarm-modal').addEventListener('click', closeAlarmModal);
   document.getElementById('btn-cancel-alarm-modal').addEventListener('click', closeAlarmModal);
-  document.getElementById('alarm-modal-overlay').addEventListener('click', e => {
-    if (e.target === e.currentTarget) closeAlarmModal();
-  });
+  bindOverlayBackdropClose(document.getElementById('alarm-modal-overlay'), closeAlarmModal);
 
   document.getElementById('btn-delete-alarm').addEventListener('click', () => {
     if (editingAlarmId !== null) {
@@ -1311,8 +1395,10 @@
     }
   });
 
-  document.getElementById('alarm-modal-form').addEventListener('submit', e => {
-    e.preventDefault();
+  function saveAlarmModal() {
+    parsePickerHour(pickerHourEl.value);
+    parsePickerMinute(pickerMinuteEl.value);
+    syncPickerDisplay();
     showFeedback('alarm-modal-feedback', '');
     const time = `${String(modalHour24).padStart(2, '0')}:${String(modalMinute).padStart(2, '0')}`;
     const label = document.getElementById('input-alarm-label').value.trim() || t('modalDefaultAlarmName');
@@ -1349,7 +1435,7 @@
         item.enabled = true;
       }
     } else {
-      appState.alarms.unshift({
+      appState.alarms.push({
         id: Date.now(),
         time,
         label,
@@ -1361,15 +1447,38 @@
         next: ''
       });
     }
+    sortAlarmsByTime();
     closeAlarmModal();
+    renderAlarms();
+    persistState();
+  }
+
+  document.getElementById('btn-save-alarm-modal').addEventListener('click', saveAlarmModal);
+  document.getElementById('alarm-modal-form').addEventListener('submit', e => {
+    e.preventDefault();
+    saveAlarmModal();
+  });
+  [pickerHourEl, pickerMinuteEl, document.getElementById('input-alarm-label')].forEach(el => {
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        saveAlarmModal();
+      }
+    });
+  });
+
+  document.getElementById('btn-disable-all-alarms').addEventListener('click', () => {
+    if (!appState.alarms.some(a => a.enabled)) return;
+    appState.alarms.forEach(a => { a.enabled = false; });
     renderAlarms();
     persistState();
   });
 
-  document.getElementById('btn-test-closed-alarm').addEventListener('click', () => {
-    const first = appState.alarms.find(a => a.enabled) || appState.alarms[0];
-    const id = first ? first.id : 1;
-    sendIpc({ cmd: 'test_closed_alarm', alarm_id: id });
+  document.getElementById('btn-enable-all-alarms').addEventListener('click', () => {
+    if (!appState.alarms.length || appState.alarms.every(a => a.enabled)) return;
+    appState.alarms.forEach(a => { a.enabled = true; });
+    renderAlarms();
+    persistState();
   });
 
   // ================= WORLD CLOCK (CLEAN NATURAL EARTH 50m) =================
@@ -1608,6 +1717,10 @@
   document.getElementById('btn-open-add-city').addEventListener('click', openCityModal);
   document.getElementById('btn-close-city-modal').addEventListener('click', () => document.getElementById('city-modal-overlay').classList.add('hidden'));
   document.getElementById('btn-cancel-city-modal').addEventListener('click', () => document.getElementById('city-modal-overlay').classList.add('hidden'));
+  bindOverlayBackdropClose(
+    document.getElementById('city-modal-overlay'),
+    () => document.getElementById('city-modal-overlay').classList.add('hidden')
+  );
   document.getElementById('btn-confirm-add-city').addEventListener('click', () => {
     const id = document.getElementById('select-add-city').value;
     const found = CITY_CATALOG.find(c => c.id === id);
@@ -1760,7 +1873,7 @@
     }
 
     if (lastUpdateInfo.status === 'available') {
-      const ver = String(lastUpdateInfo.latest_version || '1.0.0');
+      const ver = String(lastUpdateInfo.latest_version || '1.0.1');
       const notes = String(lastUpdateInfo.release_notes || '').trim();
       if (titleEl) titleEl.textContent = t('updateAvailableTitle', { v: ver });
       if (notesEl) notesEl.textContent = notes || t('updateAvailableBanner', { v: ver });
@@ -1770,7 +1883,7 @@
     } else if (!lastUpdateInfo.silent && lastUpdateInfo.status === 'up_to_date') {
       if (banner) banner.classList.add('hidden');
       if (settingsDlBtn) settingsDlBtn.classList.add('hidden');
-      if (statusEl) statusEl.textContent = t('updateUpToDate', { v: String(lastUpdateInfo.current_version || '1.0.0') });
+      if (statusEl) statusEl.textContent = t('updateUpToDate', { v: String(lastUpdateInfo.current_version || '1.0.1') });
     } else if (!lastUpdateInfo.silent && lastUpdateInfo.status === 'error') {
       if (banner) banner.classList.add('hidden');
       if (settingsDlBtn) settingsDlBtn.classList.add('hidden');

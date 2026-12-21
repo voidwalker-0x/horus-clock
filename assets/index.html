@@ -289,9 +289,10 @@
               <h2 class="view-title" data-i18n="alarmsTitle">Alarms</h2>
               <p class="view-subtitle" data-i18n="alarmsSubtitle">Natively scheduled on Windows to ring even when the app is closed</p>
             </div>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <button type="button" id="btn-test-closed-alarm" class="secondary-btn" style="padding:9px 14px; font-size:12px;" data-i18n="testTriggerBtn">Test trigger</button>
-              <button type="button" id="btn-open-new-alarm" class="cta-btn" style="padding:9px 16px; font-size:12px;" data-i18n="newAlarmBtn">+ New alarm</button>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="btn-disable-all-alarms" class="secondary-btn" style="padding:9px 12px; font-size:12px; white-space:nowrap;" data-i18n="disableAllAlarmsBtn">Disable all</button>
+              <button type="button" id="btn-enable-all-alarms" class="secondary-btn" style="padding:9px 12px; font-size:12px; white-space:nowrap;" data-i18n="enableAllAlarmsBtn">Enable all</button>
+              <button type="button" id="btn-open-new-alarm" class="cta-btn" style="padding:9px 16px; font-size:12px; white-space:nowrap;" data-i18n="newAlarmBtn">+ New alarm</button>
             </div>
           </div>
 
@@ -493,7 +494,7 @@
             <div class="setting-row">
               <div>
                 <div style="font-size:13px;" data-i18n="customSoundsTitle">Custom offline sounds</div>
-                <div style="font-size:12px; color:var(--muted);" data-i18n="customSoundsDesc">Drop .mp3 or .wav alarm chimes and ambient loops in %APPDATA%\Horus\sounds</div>
+                <div style="font-size:12px; color:var(--muted);" data-i18n="customSoundsDesc">Drop .mp3, .wav, .ogg, .m4a, or .flac files in %APPDATA%\Horus\sounds</div>
               </div>
               <button type="button" id="btn-settings-open-sounds" class="secondary-btn" style="padding:6px 12px; font-size:12px; white-space:nowrap;" data-i18n="openFolderBtn">Open folder</button>
             </div>
@@ -511,7 +512,7 @@
             </label>
             <div class="setting-row">
               <div>
-                <div style="font-size:13px; font-weight:500;" data-i18n="versionLabel">Horus • Version 1.0.0</div>
+                <div style="font-size:13px; font-weight:500;" data-i18n="versionLabel">Horus • Version 1.0.1</div>
                 <div id="update-status-text" style="font-size:12px; color:var(--muted);" data-i18n="licenseBadge">GPL-3.0 Open Source</div>
               </div>
               <div style="display:flex; align-items:center; gap:8px;">
@@ -592,14 +593,14 @@
           </button>
         </div>
 
-        <form id="alarm-modal-form" style="display:flex; flex-direction:column; gap:14px;">
+        <form id="alarm-modal-form" autocomplete="off" style="display:flex; flex-direction:column; gap:14px;">
           <div class="picker-box">
             <div class="picker-col">
               <button type="button" data-step-target="hour" data-step="1" class="picker-step" aria-label="Increase hour">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
               </button>
               <!-- taste-skill-ignore -->
-              <input id="picker-hour" type="text" inputmode="numeric" maxlength="2" value="07" class="picker-input font-clock" aria-label="Hour" />
+              <input id="picker-hour" type="text" inputmode="numeric" maxlength="2" value="07" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" class="picker-input font-clock" aria-label="Hour" />
               <button type="button" data-step-target="hour" data-step="-1" class="picker-step" aria-label="Decrease hour">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
               </button>
@@ -611,7 +612,7 @@
               <button type="button" data-step-target="minute" data-step="1" class="picker-step" aria-label="Increase minute">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
               </button>
-              <input id="picker-minute" type="text" inputmode="numeric" maxlength="2" value="30" class="picker-input font-clock" aria-label="Minute" />
+              <input id="picker-minute" type="text" inputmode="numeric" maxlength="2" value="30" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" class="picker-input font-clock" aria-label="Minute" />
               <button type="button" data-step-target="minute" data-step="-1" class="picker-step" aria-label="Decrease minute">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
               </button>
@@ -622,7 +623,7 @@
 
           <div>
             <label for="input-alarm-label" style="display:block; font-size:12px; color:var(--muted); margin-bottom:6px;" data-i18n="modalAlarmName">Alarm name</label>
-            <input id="input-alarm-label" type="text" value="Alarm" required class="input-box" style="width:100%; font-size:13px;" />
+            <input id="input-alarm-label" type="text" value="Alarm" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" required class="input-box" style="width:100%; font-size:13px;" />
           </div>
 
           <div style="display:flex; flex-direction:column; gap:10px;">
@@ -675,7 +676,7 @@
             <button type="button" id="btn-delete-alarm" class="hidden secondary-btn" style="padding:8px 14px; font-size:12px; color:var(--danger);" data-i18n="deleteBtn">Delete</button>
             <div style="display:flex; gap:8px; margin-left:auto;">
               <button type="button" id="btn-cancel-alarm-modal" class="secondary-btn" style="padding:8px 14px; font-size:12px;" data-i18n="cancelBtn">Cancel</button>
-              <button type="submit" class="cta-btn" style="padding:8px 18px; font-size:12px;" data-i18n="saveBtn">Save</button>
+              <button type="button" id="btn-save-alarm-modal" class="cta-btn" style="padding:8px 18px; font-size:12px;" data-i18n="saveBtn">Save</button>
             </div>
           </div>
         </form>

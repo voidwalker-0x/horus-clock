@@ -1,8 +1,8 @@
 [Setup]
 AppId={{7B2E6E89-93E2-48C6-9A25-88D3E1C8A101}
 AppName=Horus
-AppVersion=1.0.0
-AppVerName=Horus 1.0.0
+AppVersion=1.0.1
+AppVerName=Horus 1.0.1
 AppPublisher=voidwalker-0x
 AppPublisherURL=https://github.com/voidwalker-0x/horus-clock
 AppSupportURL=https://github.com/voidwalker-0x/horus-clock/issues
@@ -13,7 +13,7 @@ DefaultGroupName=Horus
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\dist
-OutputBaseFilename=HorusSetup-1.0.0
+OutputBaseFilename=HorusSetup-1.0.1
 SetupIconFile=..\assets\app.ico
 UninstallDisplayIcon={app}\horus.exe
 Compression=lzma2/ultra64
