@@ -2,6 +2,15 @@
 
 All notable changes to **Horus** are documented in this file.
 
+## [1.0.2] - 2026-12-21
+
+### Added
+- In-app installer download with pure-Rust FIPS 180-4 SHA-256 verification against `SHA256SUMS.txt` and automatic installer launch (no browser redirect).
+- Startup cleanup for stale installer files inside the local `updates/` directory.
+
+### Fixed
+- Prioritized `HorusSetup-*.exe` over the portable `horus.exe` when selecting GitHub Release update assets.
+
 ## [1.0.1] - 2026-12-21
 
 ### Added

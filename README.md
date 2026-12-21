@@ -46,7 +46,7 @@
 
 ## Download & Install
 
-1. Download `HorusSetup-1.0.1.exe` (or the portable `horus.exe`) from [**Latest Release**](https://github.com/voidwalker-0x/horus-clock/releases/latest).
+1. Download `HorusSetup-1.0.2.exe` (or the portable `horus.exe`) from [**Latest Release**](https://github.com/voidwalker-0x/horus-clock/releases/latest).
 2. Run the installer and pick your preferred language (**English**, **Português (Brasil)**, **Español**, or **Français**).
 3. Launch **Horus Clock** from the Start Menu or Desktop shortcut.
 

@@ -70,6 +70,8 @@ enum UserEvent {
     TrayQuit,
     InAppAlarmDue(u64),
     UpdateCheckFinished(updater::UpdateCheckResult),
+    UpdateDownloadProgress(updater::UpdateDownloadStatus),
+    UpdateInstallerLaunched,
 }
 
 enum LaunchMode {
@@ -276,6 +278,7 @@ fn main() {
         let _ = save_state(&initial_state);
     }
     if !is_ring_mode {
+        updater::cleanup_updates_dir();
         sync_all_alarms(&initial_state);
     }
 
@@ -633,6 +636,18 @@ fn main() {
                         let _ = webview.evaluate_script(&script);
                     }
                 }
+                UserEvent::UpdateDownloadProgress(st) => {
+                    if let Ok(json) = serde_json::to_string(&st) {
+                        let script = format!(
+                            "window.__horusUpdateDownloadStatus && window.__horusUpdateDownloadStatus({json});"
+                        );
+                        let _ = webview.evaluate_script(&script);
+                    }
+                }
+                UserEvent::UpdateInstallerLaunched => {
+                    audio.stop();
+                    *control_flow = ControlFlow::Exit;
+                }
                 UserEvent::Ipc(cmd) => match cmd {
                     IpcCommand::Ready => {
                         if let Ok(mut guard) = state_arc.lock() {
@@ -756,6 +771,37 @@ fn main() {
                             let res = updater::check_for_updates(silent);
                             let _ = upd_proxy.send_event(UserEvent::UpdateCheckFinished(res));
                         });
+                    }
+                    IpcCommand::DownloadAndInstallUpdate {
+                        download_url,
+                        checksum_url,
+                        installer_name,
+                    } => {
+                        let upd_proxy = proxy.clone();
+                        let spawned = std::thread::Builder::new()
+                            .name("horus-update-dl".to_string())
+                            .spawn(move || {
+                                let status_proxy = upd_proxy.clone();
+                                let launched = updater::download_and_launch_installer(
+                                    &download_url,
+                                    &checksum_url,
+                                    &installer_name,
+                                    move |st| {
+                                        let _ = status_proxy
+                                            .send_event(UserEvent::UpdateDownloadProgress(st));
+                                    },
+                                );
+                                if launched {
+                                    let _ = upd_proxy.send_event(UserEvent::UpdateInstallerLaunched);
+                                }
+                            });
+                        if let Err(err) = spawned {
+                            log_event(
+                                "ERROR",
+                                "main::DownloadAndInstallUpdate",
+                                &format!("failed to spawn download thread: {err}"),
+                            );
+                        }
                     }
                     IpcCommand::OpenExternalUrl { url } => {
                         let trimmed = url.trim();

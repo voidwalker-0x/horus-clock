@@ -682,6 +682,11 @@ pub enum IpcCommand {
     CheckUpdates {
         silent: bool,
     },
+    DownloadAndInstallUpdate {
+        download_url: String,
+        checksum_url: String,
+        installer_name: String,
+    },
     OpenExternalUrl {
         url: String,
     },

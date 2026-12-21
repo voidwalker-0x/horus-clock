@@ -1873,7 +1873,7 @@
     }
 
     if (lastUpdateInfo.status === 'available') {
-      const ver = String(lastUpdateInfo.latest_version || '1.0.1');
+      const ver = String(lastUpdateInfo.latest_version || '1.0.2');
       const notes = String(lastUpdateInfo.release_notes || '').trim();
       if (titleEl) titleEl.textContent = t('updateAvailableTitle', { v: ver });
       if (notesEl) notesEl.textContent = notes || t('updateAvailableBanner', { v: ver });
@@ -1883,7 +1883,7 @@
     } else if (!lastUpdateInfo.silent && lastUpdateInfo.status === 'up_to_date') {
       if (banner) banner.classList.add('hidden');
       if (settingsDlBtn) settingsDlBtn.classList.add('hidden');
-      if (statusEl) statusEl.textContent = t('updateUpToDate', { v: String(lastUpdateInfo.current_version || '1.0.1') });
+      if (statusEl) statusEl.textContent = t('updateUpToDate', { v: String(lastUpdateInfo.current_version || '1.0.2') });
     } else if (!lastUpdateInfo.silent && lastUpdateInfo.status === 'error') {
       if (banner) banner.classList.add('hidden');
       if (settingsDlBtn) settingsDlBtn.classList.add('hidden');
@@ -1902,21 +1902,80 @@
     if (lastUpdateInfo) lastUpdateInfo.dismissed = true;
     document.getElementById('global-update-banner').classList.add('hidden');
   });
-  document.getElementById('btn-banner-download-update').addEventListener('click', () => {
-    if (lastUpdateInfo && lastUpdateInfo.download_url) {
-      sendIpc({ cmd: 'open_external_url', url: lastUpdateInfo.download_url });
+  function setUpdateDownloadButtons(disabled, labelKey) {
+    const bannerBtn = document.getElementById('btn-banner-download-update');
+    const settingsBtn = document.getElementById('btn-settings-download-update');
+    const checkBtn = document.getElementById('btn-check-updates');
+    const label = t(labelKey || 'updateDownloadBtn');
+    if (bannerBtn) {
+      bannerBtn.disabled = disabled;
+      bannerBtn.textContent = label;
     }
-  });
-  document.getElementById('btn-settings-download-update').addEventListener('click', () => {
-    if (lastUpdateInfo && lastUpdateInfo.download_url) {
-      sendIpc({ cmd: 'open_external_url', url: lastUpdateInfo.download_url });
+    if (settingsBtn) {
+      settingsBtn.disabled = disabled;
+      settingsBtn.textContent = label;
     }
-  });
+    if (checkBtn) checkBtn.disabled = disabled;
+  }
+
+  function startUpdateDownload() {
+    if (!lastUpdateInfo) return;
+    const dlUrl = String(lastUpdateInfo.download_url || '').trim();
+    const sumUrl = String(lastUpdateInfo.checksum_url || '').trim();
+    const installerName = String(lastUpdateInfo.installer_name || '').trim();
+    if (dlUrl && sumUrl && installerName) {
+      setUpdateDownloadButtons(true, 'updateDownloadingBtn');
+      const msg = t('updateDownloading', { name: installerName });
+      const statusEl = document.getElementById('update-status-text');
+      const notesEl = document.getElementById('global-update-notes');
+      if (statusEl) statusEl.textContent = msg;
+      if (notesEl) notesEl.textContent = msg;
+      sendIpc({
+        cmd: 'download_and_install_update',
+        download_url: dlUrl,
+        checksum_url: sumUrl,
+        installer_name: installerName
+      });
+    } else if (dlUrl || lastUpdateInfo.release_url) {
+      sendIpc({ cmd: 'open_external_url', url: dlUrl || String(lastUpdateInfo.release_url) });
+    }
+  }
+
+  document.getElementById('btn-banner-download-update').addEventListener('click', startUpdateDownload);
+  document.getElementById('btn-settings-download-update').addEventListener('click', startUpdateDownload);
   document.getElementById('btn-banner-release-notes').addEventListener('click', () => {
     if (lastUpdateInfo && lastUpdateInfo.release_url) {
       sendIpc({ cmd: 'open_external_url', url: lastUpdateInfo.release_url });
     }
   });
+
+  window.__horusUpdateDownloadStatus = st => {
+    if (!st) return;
+    const stage = String(st.stage || '');
+    const errCode = String(st.error_code || '');
+    const name = String(st.installer_name || (lastUpdateInfo && lastUpdateInfo.installer_name) || 'HorusSetup.exe');
+    const statusEl = document.getElementById('update-status-text');
+    const notesEl = document.getElementById('global-update-notes');
+
+    let msg = '';
+    if (stage === 'downloading') {
+      setUpdateDownloadButtons(true, 'updateDownloadingBtn');
+      msg = t('updateDownloading', { name });
+    } else if (stage === 'verifying') {
+      setUpdateDownloadButtons(true, 'updateDownloadingBtn');
+      msg = t('updateVerifying');
+    } else if (stage === 'launching') {
+      setUpdateDownloadButtons(true, 'updateDownloadingBtn');
+      msg = t('updateLaunching');
+    } else if (stage === 'error') {
+      setUpdateDownloadButtons(false, 'updateDownloadBtn');
+      msg = errCode === 'checksum_mismatch' ? t('updateErrorChecksum') : t('updateErrorDownload');
+    }
+    if (msg) {
+      if (statusEl) statusEl.textContent = msg;
+      if (notesEl) notesEl.textContent = msg;
+    }
+  };
 
   window.__horusUpdateResult = res => {
     const btn = document.getElementById('btn-check-updates');
