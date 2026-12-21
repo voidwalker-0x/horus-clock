@@ -533,8 +533,8 @@
 
   let currentLang = detectInitialLang();
   let releaseMeta = {
-    sizeBytes: 11283716,
-    installerName: 'HorusSetup-1.0.1.exe'
+    sizeBytes: 11297077,
+    installerName: 'HorusSetup-1.0.2.exe'
   };
 
   function getPack(code = currentLang) {
@@ -542,7 +542,7 @@
   }
 
   function formatSizeLabel(bytes, langCode) {
-    const valid = Number.isFinite(bytes) && bytes > 0 ? bytes : 11283716;
+    const valid = Number.isFinite(bytes) && bytes > 0 ? bytes : 11297077;
     const mb = (valid / (1024 * 1024)).toFixed(1);
     if (langCode === 'fr') return `${mb.replace('.', ',')} Mo`;
     if (langCode === 'pt-BR' || langCode === 'es') return `${mb.replace('.', ',')} MB`;
@@ -552,7 +552,7 @@
   function releaseVars() {
     return {
       size: formatSizeLabel(releaseMeta.sizeBytes, currentLang),
-      installer: releaseMeta.installerName || 'HorusSetup-1.0.1.exe'
+      installer: releaseMeta.installerName || 'HorusSetup-1.0.2.exe'
     };
   }
 
